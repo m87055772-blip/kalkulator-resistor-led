@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Resistor LED</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  padding: 20px;
+}
+.container {
+  max-width: 450px;
+  margin: auto;
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #ccc;
+}
+h2 { text-align: center; color: #174b83; }
+label { display: block; margin-top: 15px; }
+input {
+  width: 100%;
+  padding: 11px;
+  margin-top: 6px;
+  box-sizing: border-box;
+}
+button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 20px;
+  background: #1769aa;
+  color: white;
+  border: 0;
+  border-radius: 6px;
+  font-size: 16px;
+}
+#hasil {
+  margin-top: 20px;
+  padding: 15px;
+  background: #e4f5e8;
+  border-radius: 8px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Kalkulator Resistor LED</h2>
+<p>Hitung nilai resistor pembatas arus LED dengan mudah.</p>
+
+<label>Tegangan sumber (Volt)</label>
+<input type="number" id="vs" value="5" step="0.1">
+
+<label>Tegangan LED (Volt)</label>
+<input type="number" id="vf" value="2" step="0.1">
+
+<label>Arus LED (mA)</label>
+<input type="number" id="arus" value="20" step="1">
+
+<button onclick="hitung()">Hitung Resistor</button>
+
+<div id="hasil">Hasil perhitungan akan muncul di sini.</div>
+</div>
+
+<script>
+function hitung() {
+  let vs = Number(document.getElementById("vs").value);
+  let vf = Number(document.getElementById("vf").value);
+  let arus = Number(document.getElementById("arus").value);
+
+  if (vs <= vf || arus <= 0) {
+    document.getElementById("hasil").innerHTML =
+      "Masukkan nilai yang benar. Tegangan sumber harus lebih besar dari tegangan LED.";
+    return;
+  }
+
+  let I = arus / 1000;
+  let R = (vs - vf) / I;
+  let P = I * I * R;
+  let e12 = [10,12,15,18,22,27,33,39,47,56,68,82];
+  let pangkat = Math.pow(10, Math.floor(Math.log10(R)));
+  let nilai = R / pangkat;
+  let standar = e12.find(x => x >= nilai);
+
+  if (!standar) {
+    standar = 10;
+    pangkat *= 10;
+  }
+
+  let rekomendasi = standar * pangkat;
+
+  document.getElementById("hasil").innerHTML =
+    "<b>Hasil Perhitungan:</b><br><br>" +
+    "Resistor: " + R.toFixed(2) + " Ohm<br>" +
+    "Resistor standar E12: " + rekomendasi + " Ohm<br>" +
+    "Daya resistor: " + (P * 1000).toFixed(2) + " mW<br>" +
+    "Daya minimum dengan faktor keamanan 2: " +
+    (P * 2000).toFixed(2) + " mW";
+}
+</script>
+</body>
+</html>
